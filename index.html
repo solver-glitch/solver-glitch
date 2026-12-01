@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<!-- 1. HTML — це «скелет» сторінки: які блоки є і в якому порядку -->
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Портфоліо розробниці</title>
+<!-- Шрифти з Google Fonts (обидва підтримують кирилицю) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+/*
+VOICE: дружня, впевнена особиста сторінка
+IDEA: робочий стіл розробника — ноутбук, рослина, чашка
+PICTURE: SVG-ілюстрація столу з кодом на екрані
+COLOUR and TYPE: кобальт + корал, Unbounded для заголовків, Manrope для тексту
+LAYOUT: меню → герой → про мене → проєкти → навички → контакти → футер
+*/
+
+/* 2. CSS — це «одяг»: кольори, шрифти, відступи, розташування.
+   Змінні (--назва) зберігають кольори в одному місці. */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0d1030);
+  --ink:light-dark(#14163a,#eef0ff);
+  --muted:light-dark(#4a4e78,#b4b8e6);
+  --cobalt:#2b3cff;
+  --coral:#ff6b4a;
+  --soft:light-dark(#eef0ff,#161a4a);
+  --line:light-dark(#d9dcf5,#2a2f6e);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5.5vw,52px)}
+h2{font-size:clamp(26px,3.5vw,36px)}
+h3{font-size:18px}
+p{max-width:65ch}
+a{color:inherit}
+.band{padding:clamp(28px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+
+/* Меню: «липке» вгорі сторінки */
+nav{position:sticky;top:0;z-index:5;background:var(--cobalt);color:#fff}
+nav .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:12px max(5vw,16px)}
+nav .logo{font-family:Unbounded;font-weight:700;text-decoration:none}
+nav ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0}
+nav ul a{text-decoration:none;opacity:.9;padding:10px 0;display:inline-block}
+nav ul a:hover{opacity:1;text-decoration:underline}
+
+/* Герой — перший екран. Grid ділить його на дві колонки */
+.hero{background:var(--cobalt);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center}
+.hero p{font-size:17px;color:#dfe2ff}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;background:var(--coral);color:#fff;font-weight:600;text-decoration:none;border:0;font:inherit;font-weight:600;cursor:pointer}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,nav a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.hero svg{width:100%;height:auto;display:block}
+
+/* Картки проєктів */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.card{background:var(--soft);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:8px}
+.card .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+
+/* Навички: смужки, ширина задається у % */
+.skill{display:grid;grid-template-columns:9em minmax(0,1fr) 3em;gap:12px;align-items:center;margin:10px 0}
+.bar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--coral);border-radius:6px;width:0;transition:width 1s ease}
+.skill b{text-align:right;font-weight:600}
+
+/* Форма контактів */
+form{display:grid;gap:12px;max-width:560px}
+label{font-weight:600}
+input,textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.ok{color:var(--coral);font-weight:600;min-height:1.6em}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.note{font-size:13px;color:var(--muted)}
+
+/* Адаптивність: на вузьких екранах — одна колонка */
+@media(max-width:600px){
+  .hero .wrap{grid-template-columns:1fr}
+  .skill{grid-template-columns:7em minmax(0,1fr) 2.6em}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{transition:none}}
+</style>
+</head>
+<body>
+
+<!-- Меню навігації: посилання ведуть до розділів за їхнім id -->
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top">Олена К.</a>
+    <ul>
+      <li><a href="#about">Про мене</a></li>
+      <li><a href="#projects">Проєкти</a></li>
+      <li><a href="#skills">Навички</a></li>
+      <li><a href="#contact">Контакти</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- Герой: заголовок, короткий опис, кнопка і картинка -->
+<header class="hero band" id="top">
+  <div class="wrap">
+    <div>
+      <h1>Привіт! Я Олена, фронтенд-розробниця</h1>
+      <p>Створюю зручні та швидкі вебсайти. Люблю чистий код, продуманий дизайн і нові технології.</p>
+      <a class="btn" href="#projects">Подивитися роботи</a>
+    </div>
+    <!-- SVG — картинка, намальована кодом -->
+    <svg viewBox="0 0 520 380" role="img" aria-label="Робочий стіл із ноутбуком, рослиною та чашкою">
+      <ellipse cx="260" cy="345" rx="230" ry="18" fill="#1a27c9"/>
+      <rect x="30" y="300" width="460" height="22" rx="8" fill="#ffd9cf"/>
+      <rect x="30" y="316" width="460" height="10" rx="5" fill="#e8553a"/>
+      <!-- ноутбук -->
+      <rect x="120" y="90" width="260" height="175" rx="14" fill="#0d1030"/>
+      <rect x="134" y="104" width="232" height="147" rx="6" fill="#161a4a"/>
+      <g font-family="monospace" font-size="15">
+        <text x="150" y="134" fill="#ff6b4a">&lt;html&gt;</text>
+        <text x="168" y="160" fill="#8f9bff">&lt;h1&gt;</text><text x="214" y="160" fill="#fff">Привіт!</text>
+        <rect x="168" y="174" width="120" height="8" rx="4" fill="#3a44a8"/>
+        <rect x="168" y="192" width="160" height="8" rx="4" fill="#3a44a8"/>
+        <rect x="168" y="210" width="90" height="8" rx="4" fill="#ff6b4a"/>
+        <text x="150" y="240" fill="#ff6b4a">&lt;/html&gt;</text>
+      </g>
+      <path d="M95 265h330l20 35H75z" fill="#c9cdf8"/>
+      <rect x="225" y="278" width="70" height="8" rx="4" fill="#9aa0e0"/>
+      <!-- рослина -->
+      <rect x="418" y="250" width="44" height="50" rx="8" fill="#ff6b4a"/>
+      <path d="M440 250c-30-30-20-70 0-90 20 20 30 60 0 90z" fill="#3fbf7f"/>
+      <path d="M440 252c-40-10-55-40-48-62 25 4 45 30 48 62z" fill="#2fa86a"/>
+      <path d="M440 252c40-10 55-40 48-62-25 4-45 30-48 62z" fill="#2fa86a"/>
+      <!-- чашка -->
+      <rect x="52" y="256" width="44" height="44" rx="8" fill="#fff"/>
+      <path d="M96 266h10a12 12 0 010 24H96" fill="none" stroke="#fff" stroke-width="6"/>
+      <path d="M66 246c-6-10 6-14 0-24M82 246c-6-10 6-14 0-24" stroke="#c9cdf8" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+</header>
+
+<main>
+  <!-- Розділ «Про мене» -->
+  <section class="band" id="about">
+    <div class="wrap">
+      <h2>Про мене</h2>
+      <p>Я вивчаю веброзробку два роки. Починала з HTML і CSS, зараз працюю з JavaScript і React. Мені подобається перетворювати ідеї на сторінки, якими приємно користуватися на будь-якому пристрої.</p>
+      <p class="note">Ім'я, проєкти й навички тут вигадані для прикладу — замініть їх на свої.</p>
+    </div>
+  </section>
+
+  <!-- Проєкти: картки створює JavaScript із масиву даних -->
+  <section class="band" id="projects" style="background:var(--soft)">
+    <div class="wrap">
+      <h2>Мої проєкти</h2>
+      <div class="grid" id="project-list"></div>
+    </div>
+  </section>
+
+  <!-- Навички: смужки теж будує JavaScript -->
+  <section class="band" id="skills">
+    <div class="wrap">
+      <h2>Навички</h2>
+      <div id="skill-list" style="max-width:640px"></div>
+    </div>
+  </section>
+
+  <!-- Контакти: форма -->
+  <section class="band" id="contact" style="background:var(--soft)">
+    <div class="wrap">
+      <h2>Напишіть мені</h2>
+      <!-- action — адреса, куди йдуть дані (ваша форма на formspree.io) -->
+      <form id="contact-form" action="https://formspree.io/f/xqpqvlqb" method="POST">
+        <!-- Тема листа, який ви отримаєте -->
+        <input type="hidden" name="_subject" value="Новий лист із сайту-портфоліо">
+        <!-- «Пастка» для спам-ботів: людина це поле не бачить і не заповнює -->
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none">
+        <label for="name">Ім'я</label>
+        <input id="name" name="name" required autocomplete="name">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required autocomplete="email">
+        <label for="msg">Повідомлення</label>
+        <textarea id="msg" name="msg" rows="4" required></textarea>
+        <button class="btn" type="submit">Надіслати</button>
+        <p class="ok" id="form-status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="wrap">© 2026 Олена К. · Зроблено разом із Claude</div>
+</footer>
+
+<!-- 3. JavaScript — це «м'язи»: робить сторінку живою -->
+<script>
+{
+  // Дані проєктів. Щоб додати проєкт — додайте ще один об'єкт у масив.
+  const projects = [
+    {title:'Сайт кав’ярні', text:'Лендинг з меню, картою та формою бронювання столика.', tags:['HTML','CSS']},
+    {title:'Список справ', text:'Застосунок для задач: додати, виконати, видалити, фільтрувати.', tags:['JavaScript']},
+    {title:'Прогноз погоди', text:'Сторінка, що показує погоду на тиждень для обраного міста.', tags:['JavaScript','API']},
+    {title:'Блог про подорожі', text:'Багатосторінковий блог із фотогалереєю та пошуком.', tags:['React','CSS']}
+  ];
+
+  const skills = [
+    {name:'HTML', level:90},
+    {name:'CSS', level:80},
+    {name:'JavaScript', level:65},
+    {name:'React', level:45},
+    {name:'Git', level:55}
+  ];
+
+  // map() перетворює кожен елемент масиву на шматок HTML, join('') склеює їх
+  document.getElementById('project-list').innerHTML = projects.map(p => `
+    <article class="card">
+      <h3>${p.title}</h3>
+      <p>${p.text}</p>
+      <div class="tags">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+    </article>`).join('');
+
+  const skillBox = document.getElementById('skill-list');
+  skillBox.innerHTML = skills.map(s => `
+    <div class="skill">
+      <span>${s.name}</span>
+      <div class="bar"><i data-w="${s.level}"></i></div>
+      <b>${s.level}%</b>
+    </div>`).join('');
+
+  // Смужки «заповнюються», коли розділ з'являється на екрані
+  const fill = () => skillBox.querySelectorAll('i').forEach(i => i.style.width = i.dataset.w + '%');
+  if ('IntersectionObserver' in window) {
+    const skillObserver = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) { fill(); skillObserver.disconnect(); }
+    });
+    skillObserver.observe(skillBox);
+  } else fill();
+
+  // Форма: надсилаємо дані на Formspree без перезавантаження сторінки
+  const form = document.getElementById('contact-form');
+  const status = document.getElementById('form-status');
+  const button = form.querySelector('button');
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();                       // не перезавантажувати сторінку
+
+    if (form.action.includes('YOUR_FORM_ID')) {
+      status.textContent = 'Форму ще не підключено: вкажіть свій ID Formspree в атрибуті action.';
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'Надсилаю…';
+    status.textContent = '';
+
+    try {
+      // fetch відправляє дані форми на сервер Formspree
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),             // збирає всі поля форми
+        headers: { Accept: 'application/json' } // просимо відповідь у JSON
+      });
+
+      if (response.ok) {
+        status.textContent = 'Дякую! Повідомлення надіслано, я скоро відповім.';
+        form.reset();
+      } else {
+        const data = await response.json().catch(() => ({}));
+        status.textContent = data.errors
+          ? data.errors.map(err => err.message).join(', ')
+          : 'Не вдалося надіслати. Спробуйте ще раз.';
+      }
+    } catch (err) {
+      // Сюди потрапляємо, якщо немає інтернету або сервер недоступний
+      status.textContent = 'Немає зв’язку із сервером. Перевірте інтернет і спробуйте ще раз.';
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Надіслати';
+    }
+  });
+}
+</script>
+</body>
+</html>
